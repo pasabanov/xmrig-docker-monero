@@ -10,6 +10,9 @@ services:
     image: verus-miner:latest
     container_name: verus-miner
     restart: unless-stopped
+    volumes:
+      - verus-data:/root/.verus
+      - ccminer-data:/opt/ccminer/data
     dns:
       - 8.8.8.8
       - 8.8.4.4
@@ -31,6 +34,12 @@ services:
         max-file: "3"
     security_opt:
       - no-new-privileges:true
+
+volumes:
+  verus-data:
+    driver: local
+  ccminer-data:
+    driver: local
 
 networks:
   mining-network:
