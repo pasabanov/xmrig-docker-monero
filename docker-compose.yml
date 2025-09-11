@@ -9,8 +9,8 @@ services:
       - mining-network
     image: xmrig:latest
     container_name: xmriger
-    restart: unless-stopped
-    privileged: true
+    restart: "no"
+    privileged: false
     volumes:
       - xmrig-data:/root/.xmrig
       - ./config.json:/opt/xmrig/config.json:ro
@@ -24,10 +24,7 @@ services:
       - THREADS=${THREADS}
       - TLS_ENABLED=${TLS_ENABLED}
       - COIN=${COIN}
-    deploy:
-      resources:
-        limits:
-          memory: 512M
+
     logging:
       driver: "json-file"
       options:
@@ -35,6 +32,10 @@ services:
         max-file: "3"
     cap_add:
       - IPC_LOCK
+    deploy:
+      resources:
+        limits:
+          cpus: '0.8'  # CPU kullanımını %80 ile sınırla
 
 volumes:
   xmrig-data:
