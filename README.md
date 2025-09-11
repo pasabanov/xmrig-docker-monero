@@ -45,7 +45,7 @@ chmod +x start.sh
 
 2. **Mining loglarını kontrol edin**:
    ```bash
-   docker logs -f xmrig-miner
+   docker logs -f xmriger
    ```
 
 3. **Performans izleme**:
@@ -191,16 +191,16 @@ cat ./logs/performance.csv
 #### 5. **Optimizasyon Kontrolleri**
    ```bash
    # MSR modülü kontrolü
-   docker exec xmrig-miner lsmod | grep msr
+   docker exec xmriger lsmod | grep msr
    
    # Huge pages kontrolü
-   docker exec xmrig-miner cat /proc/meminfo | grep Huge
+   docker exec xmriger cat /proc/meminfo | grep Huge
    
    # CPU affinity kontrolü
-   docker exec xmrig-miner ps -eo pid,psr,comm | grep xmrig
+   docker exec xmriger ps -eo pid,psr,comm | grep xmrig
    
    # Performans logları
-   docker logs xmrig-miner | grep -E "msr|huge|pages|affinity"
+   docker logs xmriger | grep -E "msr|huge|pages|affinity"
    ```
 
 ## Güvenlik Notları
