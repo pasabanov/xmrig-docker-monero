@@ -65,16 +65,59 @@ if [ -z "$COIN" ]; then
     COIN="monero"
 fi
 
-# CPU kullanımını %80 ile sınırla
+# === CPU Optimizasyon ve Performans Yönetimi ===
+
+# CPU bilgilerini topla
 TOTAL_CORES=$(nproc)
-MAX_CORES=$(awk "BEGIN {printf \"%d\", $TOTAL_CORES * 0.8}")
+CPU_MODEL=$(cat /proc/cpuinfo | grep "model name" | head -1 | cut -d: -f2 | xargs)
+CPU_FREQ=$(cat /proc/cpuinfo | grep "cpu MHz" | head -1 | cut -d: -f2 | xargs)
+
+echo "CPU Model: $CPU_MODEL"
+echo "CPU Frequency: ${CPU_FREQ} MHz"
+echo "Total Cores: $TOTAL_CORES"
+
+# CPU kullanım hedefini belirle (varsayılan %80)
+if [ -z "$CPU_TARGET_PERCENT" ]; then
+    CPU_TARGET_PERCENT=80
+fi
+
+# Hedef CPU kullanımına göre thread sayısını hesapla
+MAX_CORES=$(awk "BEGIN {printf \"%d\", $TOTAL_CORES * $CPU_TARGET_PERCENT / 100}")
 if [ "$MAX_CORES" -lt 1 ]; then
     MAX_CORES=1
 fi
 
-# Thread sayısını maksimum çekirdek sayısı ile sınırla
-if [ "$THREADS" -gt "$MAX_CORES" ]; then
+# Thread sayısını optimize et
+if [ "$THREADS" = "0" ] || [ -z "$THREADS" ] || [ "$THREADS" -gt "$MAX_CORES" ]; then
     THREADS=$MAX_CORES
+fi
+
+# CPU Affinity ayarla (performans çekirdeklerini tercih et)
+if [ -f "/sys/devices/system/cpu/cpu0/topology/core_id" ]; then
+    echo "CPU Affinity optimizasyonu yapılıyor..."
+    # İlk çekirdekleri kullan (genellikle performans çekirdekleri)
+    CPU_AFFINITY=""
+    for i in $(seq 0 $((THREADS-1))); do
+        if [ -z "$CPU_AFFINITY" ]; then
+            CPU_AFFINITY="$i"
+        else
+            CPU_AFFINITY="$CPU_AFFINITY,$i"
+        fi
+    done
+    echo "CPU Affinity: $CPU_AFFINITY"
+fi
+
+# Thermal throttling koruması
+if [ -f "/sys/class/thermal/thermal_zone0/temp" ]; then
+    TEMP=$(cat /sys/class/thermal/thermal_zone0/temp 2>/dev/null || echo "0")
+    TEMP_C=$((TEMP / 1000))
+    echo "CPU Sıcaklığı: ${TEMP_C}°C"
+    
+    # 80°C üzerinde thread sayısını azalt
+    if [ "$TEMP_C" -gt 80 ]; then
+        THREADS=$((THREADS * 70 / 100))
+        echo "UYARI: Yüksek sıcaklık nedeniyle thread sayısı azaltıldı: $THREADS"
+    fi
 fi
 
 echo ""
@@ -95,6 +138,14 @@ XMRIG_ARGS="-o $POOL_URL -u $WALLET_ADDRESS.$WORKER_NAME -p x --coin $COIN -t $T
 if [ "$TLS_ENABLED" = "true" ]; then
     XMRIG_ARGS="$XMRIG_ARGS --tls"
 fi
+
+# CPU Affinity ekle
+if [ ! -z "$CPU_AFFINITY" ]; then
+    XMRIG_ARGS="$XMRIG_ARGS --cpu-affinity=$CPU_AFFINITY"
+fi
+
+# CPU öncelik seviyesi ekle
+XMRIG_ARGS="$XMRIG_ARGS --cpu-priority=2"
 
 # Config dosyası varsa kullan, yoksa komut satırı parametreleri ile çalıştır
 if [ -f "/opt/xmrig/config.json" ]; then

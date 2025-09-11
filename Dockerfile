@@ -51,7 +51,8 @@ RUN echo "Downloading xmrig..." && \
 COPY config.json /opt/xmrig/config.json
 
 COPY mine.sh /opt/xmrig/mine.sh
-RUN chmod +x /opt/xmrig/mine.sh
+COPY monitor.sh /opt/xmrig/monitor.sh
+RUN chmod +x /opt/xmrig/mine.sh && chmod +x /opt/xmrig/monitor.sh
 
 HEALTHCHECK --interval=60s --timeout=10s --start-period=30s --retries=3 \
   CMD pgrep xmrig > /dev/null || exit 1

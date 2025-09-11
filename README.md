@@ -36,6 +36,42 @@ chmod +x start.sh
 ./start.sh
 ```
 
+## Kullanım
+
+1. **Container'ları başlatın**:
+   ```bash
+   docker compose up -d
+   ```
+
+2. **Mining loglarını kontrol edin**:
+   ```bash
+   docker logs -f xmrig-miner
+   ```
+
+3. **Performans izleme**:
+   ```bash
+   # Gerçek zamanlı performans monitörü
+   docker logs -f xmrig-monitor
+   
+   # Performans geçmişi (CSV format)
+   cat ./logs/performance.csv
+   ```
+
+4. **Mining durumunu kontrol edin**:
+   ```bash
+   docker ps
+   ```
+
+5. **CPU kullanımını ayarlama**:
+   ```bash
+   # .env dosyasında CPU_TARGET_PERCENT değerini değiştirin
+   # Örnek: %90 CPU kullanımı için
+   echo "CPU_TARGET_PERCENT=90" >> .env
+   
+   # Container'ları yeniden başlatın
+   docker compose restart
+   ```
+
 ## Yönetim Komutları
 
 ### Temel Komutlar
@@ -112,23 +148,59 @@ Bu setup aşağıdaki performans optimizasyonlarını içerir:
 - Bu sayede XMRig her zaman bizim optimizasyonlarımızla çalışır
 - Konfigürasyon değişiklikleri için `config.json` dosyasını düzenleyin ve container'ı yeniden build edin
 
-### Performans İpuçları
+### CPU Performans Optimizasyonları
 
-1. **Sistem Gereksinimleri**:
+#### 1. **%80 CPU Hedefi**
+Sistem varsayılan olarak CPU'nun %80'ini kullanacak şekilde optimize edilmiştir:
+
+- **Dinamik Thread Yönetimi**: CPU çekirdek sayısının %80'i kadar thread kullanılır
+- **CPU Affinity**: Performans çekirdekleri öncelikli olarak seçilir
+- **Thermal Protection**: 80°C üzerinde otomatik thread azaltma
+- **Adaptive Scaling**: Sistem yüküne göre otomatik ayarlama
+
+#### 2. **Konfigürasyon Seçenekleri**
+
+`.env` dosyasında aşağıdaki parametreleri ayarlayabilirsiniz:
+
+```bash
+# CPU hedef kullanım yüzdesi (varsayılan: 80)
+CPU_TARGET_PERCENT=80
+
+# Manuel thread sayısı (0 = otomatik)
+THREADS=0
+```
+
+#### 3. **Performans İzleme**
+
+Gerçek zamanlı performans izleme için ayrı bir container çalışır:
+
+```bash
+# Performans monitörünü görüntüle
+docker logs -f xmrig-monitor
+
+# Performans CSV logları
+cat ./logs/performance.csv
+```
+
+#### 4. **Sistem Gereksinimleri**
    - En az 4GB RAM önerilir
    - CPU'nuz AES-NI desteklemeli
    - Linux kernel 3.2+ gerekli
+   - Thermal monitoring desteği önerilir
 
-2. **Optimizasyon Kontrolleri**:
+#### 5. **Optimizasyon Kontrolleri**
    ```bash
    # MSR modülü kontrolü
-   docker exec xmriger lsmod | grep msr
+   docker exec xmrig-miner lsmod | grep msr
    
    # Huge pages kontrolü
-   docker exec xmriger cat /proc/meminfo | grep Huge
+   docker exec xmrig-miner cat /proc/meminfo | grep Huge
    
-   # XMRig performans logları
-   docker logs xmriger | grep -E "msr|huge|pages"
+   # CPU affinity kontrolü
+   docker exec xmrig-miner ps -eo pid,psr,comm | grep xmrig
+   
+   # Performans logları
+   docker logs xmrig-miner | grep -E "msr|huge|pages|affinity"
    ```
 
 ## Güvenlik Notları

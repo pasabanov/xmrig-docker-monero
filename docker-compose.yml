@@ -42,6 +42,23 @@ services:
       - /dev/cpu:/dev/cpu
       - /dev/mem:/dev/mem
 
+  performance-monitor:
+    build: .
+    container_name: xmrig-monitor
+    restart: unless-stopped
+    privileged: true
+    volumes:
+      - "./logs:/opt/xmrig/logs"
+      - "/sys:/sys:ro"
+      - "/proc:/proc:ro"
+    env_file:
+      - .env
+    command: ["/opt/xmrig/monitor.sh"]
+    depends_on:
+       - xmrig-miner
+    networks:
+      - mining-network
+
 volumes:
   xmrig-data:
     driver: local
