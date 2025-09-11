@@ -19,6 +19,10 @@ if [ -z "$WORKER_NAME" ]; then
     WORKER_NAME="docker-xmrig"
 fi
 
+if [ -z "$CPU_TARGET_PERCENT" ]; then
+    CPU_TARGET_PERCENT=0.8
+fi
+
 if [ -z "$TLS_ENABLED" ]; then
     TLS_ENABLED="true"
 fi
@@ -47,21 +51,14 @@ echo "=============================="
 echo ""
 
 # XMRig komut satırı parametrelerini oluştur
-XMRIG_ARGS="-o $POOL_URL -u $WALLET_ADDRESS.$WORKER_NAME -p x --coin $COIN -t $THREADS"
+XMRIG_ARGS="-o $POOL_URL -u $WALLET_ADDRESS --coin $COIN --cpu-max-threads-hint=$CPU_TARGET_PERCENT -rig-id=$WORKER_NAME"
 
 if [ "$TLS_ENABLED" = "true" ]; then
-    XMRIG_ARGS="$XMRIG_ARGS --tls"
+    XMRIG_ARGS="$XMRIG_ARGS --tls --huge-pages-jit --randomx-1gb-pages --randomx-mode=auto"
 fi
 
 # CPU öncelik seviyesi ekle
 XMRIG_ARGS="$XMRIG_ARGS --cpu-priority=2"
 
-# Config dosyası varsa kullan, yoksa komut satırı parametreleri ile çalıştır
-if [ -f "/opt/xmrig/config.json" ]; then
-    echo "Config dosyası bulundu, config.json kullanılıyor..."
-    exec ./xmrig --config=/opt/xmrig/config.json
-else
-    echo "Config dosyası bulunamadı, komut satırı parametreleri kullanılıyor..."
-    echo "Çalıştırılan komut: ./xmrig $XMRIG_ARGS"
-    exec ./xmrig $XMRIG_ARGS
-fi
+echo "Çalıştırılan komut: ./xmrig $XMRIG_ARGS"
+exec ./xmrig $XMRIG_ARGS

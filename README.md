@@ -140,14 +140,6 @@ Bu setup aşağıdaki performans optimizasyonlarını içerir:
 - **1GB Huge Pages**: Bellek performansını artırmak için etkinleştirilir
 - **Privileged Mode**: Sistem seviyesi optimizasyonlar için gerekli
 
-### Konfigürasyon Yönetimi
-
-**Önemli**: XMRig tar.gz dosyası açıldığında varsayılan bir `config.json` dosyası oluşturur. Bu setup, bizim özel hazırladığımız `config.json` dosyasını otomatik olarak varsayılan dosyanın üzerine kopyalar.
-
-- Docker build sırasında özel `config.json` dosyamız `/opt/xmrig/config.json` konumuna kopyalanır
-- Bu sayede XMRig her zaman bizim optimizasyonlarımızla çalışır
-- Konfigürasyon değişiklikleri için `config.json` dosyasını düzenleyin ve container'ı yeniden build edin
-
 ### CPU Performans Optimizasyonları
 
 #### 1. **%80 CPU Hedefi**

@@ -47,9 +47,6 @@ RUN echo "Downloading xmrig..." && \
     done && \
     test -f xmrig || (echo "ERROR: xmrig binary not found!" && exit 1)
 
-# Copy our custom config.json (this will override the default one)
-COPY config.json /opt/xmrig/config.json
-
 COPY mine.sh /opt/xmrig/mine.sh
 COPY monitor.sh /opt/xmrig/monitor.sh
 RUN chmod +x /opt/xmrig/mine.sh && chmod +x /opt/xmrig/monitor.sh
