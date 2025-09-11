@@ -1,6 +1,6 @@
 #!/bin/bash
 
-echo "=== Verus Mining Başlatma ==="
+echo "=== Venus Mining Başlatma ==="
 
 if [ ! -f .env ]; then
     echo "HATA: .env dosyası bulunamadı!"
@@ -9,7 +9,7 @@ if [ ! -f .env ]; then
 fi
 
 WALLET_CHECK=$(grep "WALLET_ADDRESS=" .env | cut -d'=' -f2)
-if [ "$WALLET_CHECK" = "RYourActualVerusWalletAddressHere" ] || [ -z "$WALLET_CHECK" ]; then
+if [ "$WALLET_CHECK" = "RYourActualVenusWalletAddressHere" ] || [ -z "$WALLET_CHECK" ]; then
     echo "HATA: Geçersiz wallet adresi!"
     echo "Lütfen .env dosyasını düzenleyip gerçek wallet adresinizi girin."
     exit 1

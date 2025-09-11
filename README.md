@@ -1,6 +1,6 @@
-# Verus CPU Mining Docker Setup
+# XMRig CPU Mining Docker Setup
 
-Bu setup ile Verus Coin CPU mining'ini Docker Compose kullanarak kolayca başlatabilirsiniz.
+Bu setup ile Monero (XMR) CPU mining'ini Docker Compose kullanarak kolayca başlatabilirsiniz.
 
 ## Gerekli Dosyalar
 
@@ -21,7 +21,7 @@ Bu klasörde şu dosyalar olmalı:
 nano .env
 ```
 
-`RYourActualVerusWalletAddressHere` yerine gerçek Verus wallet adresinizi yazın.
+Monero wallet adresinizi ve diğer mining parametrelerini ayarlayın.
 
 ### 2. Mining'i Başlatın
 
@@ -67,20 +67,21 @@ chmod +x monitor.sh
 
 `.env` dosyasında `POOL_URL` değerini değiştirebilirsiniz:
 
-- LuckPool NA: `stratum+tcp://na.luckpool.net:3956`
-- LuckPool EU: `stratum+tcp://eu.luckpool.net:3956`
-- VerusMining: `stratum+tcp://na.verusmining.io:9999`
-- ZPool: `stratum+tcp://zpool.ca:8824`
+- Nanopool EU: `xmr-eu1.nanopool.org:14433`
+- Nanopool US: `xmr-us-east1.nanopool.org:14433`
+- SupportXMR: `pool.supportxmr.com:443`
+- MoneroOcean: `gulf.moneroocean.stream:10128`
 
 ## Konfigürasyon Seçenekleri
 
 `.env` dosyasındaki ayarlar:
 
-- `WALLET_ADDRESS`: Verus wallet adresiniz (zorunlu)
+- `WALLET_ADDRESS`: Monero wallet adresiniz (zorunlu)
 - `POOL_URL`: Mining pool adresi
 - `WORKER_NAME`: İşçi adı (opsiyonel)
 - `THREADS`: CPU thread sayısı (0 = tüm çekirdekler)
-- `CPU_PRIORITY`: CPU öncelik seviyesi (0-5)
+- `TLS_ENABLED`: TLS bağlantısı (true/false)
+- `COIN`: Coin türü (monero)
 
 ## Sorun Giderme
 
@@ -94,9 +95,45 @@ chmod +x monitor.sh
 2. CPU priority'yi artırın (`CPU_PRIORITY=3`)
 3. Sistem kaynaklarını kontrol edin
 
+## Performans Optimizasyonları
+
+### MSR Modülü ve 1GB Pages
+Bu setup aşağıdaki performans optimizasyonlarını içerir:
+
+- **MSR Modülü**: CPU performans sayaçlarına erişim için otomatik yüklenir
+- **1GB Huge Pages**: Bellek performansını artırmak için etkinleştirilir
+- **Privileged Mode**: Sistem seviyesi optimizasyonlar için gerekli
+
+### Konfigürasyon Yönetimi
+
+**Önemli**: XMRig tar.gz dosyası açıldığında varsayılan bir `config.json` dosyası oluşturur. Bu setup, bizim özel hazırladığımız `config.json` dosyasını otomatik olarak varsayılan dosyanın üzerine kopyalar.
+
+- Docker build sırasında özel `config.json` dosyamız `/opt/xmrig/config.json` konumuna kopyalanır
+- Bu sayede XMRig her zaman bizim optimizasyonlarımızla çalışır
+- Konfigürasyon değişiklikleri için `config.json` dosyasını düzenleyin ve container'ı yeniden build edin
+
+### Performans İpuçları
+
+1. **Sistem Gereksinimleri**:
+   - En az 4GB RAM önerilir
+   - CPU'nuz AES-NI desteklemeli
+   - Linux kernel 3.2+ gerekli
+
+2. **Optimizasyon Kontrolleri**:
+   ```bash
+   # MSR modülü kontrolü
+   docker exec xmriger lsmod | grep msr
+   
+   # Huge pages kontrolü
+   docker exec xmriger cat /proc/meminfo | grep Huge
+   
+   # XMRig performans logları
+   docker logs xmriger | grep -E "msr|huge|pages"
+   ```
+
 ## Güvenlik Notları
 
-- Container privileged mode kullanmaz
-- Sadık mining portları expose edilir
+- Container privileged mode kullanır (performans için gerekli)
+- Sistem kaynaklarına kontrollü erişim sağlanır
 - Log dosyaları otomatik rotate edilir
 - Memory kullanımı sınırlandırılmıştır

@@ -1,5 +1,5 @@
 services:
-  verus-miner:
+  xmrig:
     build:
       context: .
       dockerfile: Dockerfile
@@ -7,22 +7,25 @@ services:
         - BUILDKIT_INLINE_CACHE=1
     networks:
       - mining-network
-    image: verus-miner:latest
-    container_name: verus-miner
+    image: xmrig:latest
+    container_name: xmriger
     restart: unless-stopped
+    privileged: true
     volumes:
-      - verus-data:/root/.verus
-      - ccminer-data:/opt/ccminer/data
+      - xmrig-data:/root/.xmrig
+      - ./config.json:/opt/xmrig/config.json:ro
+      - /dev:/dev
+      - /lib/modules:/lib/modules:ro
     dns:
       - 8.8.8.8
       - 8.8.4.4
     environment:
-      - WALLET_ADDRESS=${WALLET_ADDRESS}
       - POOL_URL=${POOL_URL}
+      - WALLET_ADDRESS=${WALLET_ADDRESS}
       - WORKER_NAME=${WORKER_NAME}
       - THREADS=${THREADS}
-      - ALGORITHM=${ALGORITHM}
-      - CPU_PRIORITY=${CPU_PRIORITY}
+      - TLS_ENABLED=${TLS_ENABLED}
+      - COIN=${COIN}
     deploy:
       resources:
         limits:
@@ -32,13 +35,15 @@ services:
       options:
         max-size: "10m"
         max-file: "3"
-    security_opt:
-      - no-new-privileges:true
+    cap_add:
+      - SYS_ADMIN
+      - IPC_LOCK
+    devices:
+      - /dev/cpu:/dev/cpu
+      - /dev/mem:/dev/mem
 
 volumes:
-  verus-data:
-    driver: local
-  ccminer-data:
+  xmrig-data:
     driver: local
 
 networks:
