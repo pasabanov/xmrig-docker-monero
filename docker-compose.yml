@@ -1,5 +1,5 @@
 services:
-  xmrig:
+  xmriger:
     build:
       context: .
       dockerfile: Dockerfile
@@ -14,8 +14,6 @@ services:
     volumes:
       - xmrig-data:/root/.xmrig
       - ./config.json:/opt/xmrig/config.json:ro
-      - /dev:/dev
-      - /lib/modules:/lib/modules:ro
     dns:
       - 8.8.8.8
       - 8.8.4.4
@@ -36,28 +34,7 @@ services:
         max-size: "10m"
         max-file: "3"
     cap_add:
-      - SYS_ADMIN
       - IPC_LOCK
-    devices:
-      - /dev/cpu:/dev/cpu
-      - /dev/mem:/dev/mem
-
-  performance-monitor:
-    build: .
-    container_name: xmrig-monitor
-    restart: unless-stopped
-    privileged: true
-    volumes:
-      - "./logs:/opt/xmrig/logs"
-      - "/sys:/sys:ro"
-      - "/proc:/proc:ro"
-    env_file:
-      - .env
-    command: ["/opt/xmrig/monitor.sh"]
-    depends_on:
-       - xmriger
-    networks:
-      - mining-network
 
 volumes:
   xmrig-data:
