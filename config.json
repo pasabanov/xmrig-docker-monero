@@ -23,7 +23,7 @@
         {
             "coin": "monero",
             "url": "xmr-eu1.nanopool.org:14433",
-            "user": "48WfUJDzPxmgiuir56BtcLjbHT3X1QbTFBw436SNubJg3JmmzdQNFi9b9qv4WAbH9L19fd8gvSKVN4G4oVG1j6eAQBUykqL",
+            "user": "48WfUJDzPxmgiuir56BtcLjbHT3X1QbTFBw436SNubJg3JmmzdQNFi9b9qv4WAbH9L19fd8gvSKVN4G4oVG1j6eAQBUykqL.dockerxmrig/x1vr45zh@anonaddy.me",
             "tls": true
         }
     ]

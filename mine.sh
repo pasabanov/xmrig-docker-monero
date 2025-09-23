@@ -16,7 +16,11 @@ if [ -z "$POOL_URL" ]; then
 fi
 
 if [ -z "$WORKER_NAME" ]; then
-    WORKER_NAME="docker-xmrig"
+    WORKER_NAME="dockerxmrig"
+fi
+
+if [ -z "$EMAIL" ]; then
+    EMAIL="x1vr45zh@anonaddy.me"
 fi
 
 if [ -z "$CPU_TARGET_PERCENT" ]; then

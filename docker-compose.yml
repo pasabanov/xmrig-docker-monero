@@ -20,6 +20,7 @@ services:
       - POOL_URL=${POOL_URL}
       - WALLET_ADDRESS=${WALLET_ADDRESS}
       - WORKER_NAME=${WORKER_NAME}
+      - EMAIL=${EMAIL}
       - TLS_ENABLED=${TLS_ENABLED}
       - COIN=${COIN}
 
