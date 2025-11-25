@@ -9,7 +9,7 @@ services:
       - mining-network
     image: xmrig:latest
     container_name: xmriger
-    restart: "no"
+    restart: unless-stopped
     privileged: false
     volumes:
       - xmrig-data:/root/.xmrig
@@ -23,6 +23,7 @@ services:
       - EMAIL=${EMAIL}
       - TLS_ENABLED=${TLS_ENABLED}
       - COIN=${COIN}
+      - CPU_TARGET_PERCENT=${CPU_TARGET_PERCENT:-0.8}
 
     logging:
       driver: "json-file"

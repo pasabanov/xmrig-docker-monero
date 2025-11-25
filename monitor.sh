@@ -1,23 +1,23 @@
 #!/bin/bash
 
-# XMRig Performans İzleme Scripti
-# Bu script CPU kullanımını, sıcaklığı ve hash rate'i izler
+# XMRig Performance Monitoring Script
+# Monitors CPU usage, temperature, and hash rate
 
-echo "=== XMRig Performans İzleyicisi ==="
-echo "Başlatma zamanı: $(date)"
+echo "=== XMRig Performance Monitor ==="
+echo "Started at: $(date)"
 echo ""
 
-# Performans logları için dizin oluştur
+# Create directory for performance logs
 mkdir -p /opt/xmrig/logs
 
-# Ana izleme döngüsü
+# Main monitoring loop
 while true; do
     TIMESTAMP=$(date '+%Y-%m-%d %H:%M:%S')
     
-    # CPU kullanımı
+    # CPU usage
     CPU_USAGE=$(top -bn1 | grep "Cpu(s)" | awk '{print $2}' | cut -d'%' -f1)
     
-    # CPU sıcaklığı
+    # CPU temperature
     if [ -f "/sys/class/thermal/thermal_zone0/temp" ]; then
         TEMP=$(cat /sys/class/thermal/thermal_zone0/temp 2>/dev/null || echo "0")
         TEMP_C=$((TEMP / 1000))
@@ -25,18 +25,18 @@ while true; do
         TEMP_C="N/A"
     fi
     
-    # Bellek kullanımı
+    # Memory usage
     MEM_USAGE=$(free | grep Mem | awk '{printf "%.1f", $3/$2 * 100.0}')
     
-    # XMRig process kontrolü
+    # XMRig process check
     XMRIG_PID=$(pgrep xmrig)
     if [ ! -z "$XMRIG_PID" ]; then
         XMRIG_STATUS="RUNNING (PID: $XMRIG_PID)"
         
-        # XMRig CPU kullanımı
+        # XMRig CPU usage
         XMRIG_CPU=$(ps -p $XMRIG_PID -o %cpu --no-headers 2>/dev/null || echo "0")
         
-        # XMRig bellek kullanımı
+        # XMRig memory usage
         XMRIG_MEM=$(ps -p $XMRIG_PID -o %mem --no-headers 2>/dev/null || echo "0")
     else
         XMRIG_STATUS="STOPPED"
@@ -44,50 +44,50 @@ while true; do
         XMRIG_MEM="0"
     fi
     
-    # Hash rate (XMRig loglarından)
+    # Hash rate (from XMRig logs)
     HASH_RATE="N/A"
     if [ -f "/opt/xmrig/logs/xmrig.log" ]; then
         HASH_RATE=$(tail -n 50 /opt/xmrig/logs/xmrig.log | grep -E "speed.*H/s" | tail -1 | grep -oE '[0-9]+\.[0-9]+\s*[KMG]?H/s' | tail -1)
     fi
     
-    # Konsol çıktısı
+    # Console output
     clear
-    echo "=== XMRig Performans İzleyicisi ==="
-    echo "Zaman: $TIMESTAMP"
+    echo "=== XMRig Performance Monitor ==="
+    echo "Time: $TIMESTAMP"
     echo ""
-    echo "=== Sistem Durumu ==="
-    echo "CPU Kullanımı: ${CPU_USAGE}%"
-    echo "CPU Sıcaklığı: ${TEMP_C}°C"
-    echo "Bellek Kullanımı: ${MEM_USAGE}%"
+    echo "=== System Status ==="
+    echo "CPU Usage: ${CPU_USAGE}%"
+    echo "CPU Temperature: ${TEMP_C}°C"
+    echo "Memory Usage: ${MEM_USAGE}%"
     echo ""
-    echo "=== XMRig Durumu ==="
+    echo "=== XMRig Status ==="
     echo "Status: $XMRIG_STATUS"
-    echo "CPU Kullanımı: ${XMRIG_CPU}%"
-    echo "Bellek Kullanımı: ${XMRIG_MEM}%"
+    echo "CPU Usage: ${XMRIG_CPU}%"
+    echo "Memory Usage: ${XMRIG_MEM}%"
     echo "Hash Rate: $HASH_RATE"
     echo ""
-    echo "=== Hedef Performans ==="
-    echo "Hedef CPU: 80%"
-    echo "Mevcut CPU: ${CPU_USAGE}%"
+    echo "=== Target Performance ==="
+    echo "Target CPU: 80%"
+    echo "Current CPU: ${CPU_USAGE}%"
     
     if [ "$CPU_USAGE" != "" ]; then
         CPU_DIFF=$(awk "BEGIN {printf \"%.1f\", $CPU_USAGE - 80}")
         if (( $(echo "$CPU_DIFF > 5" | bc -l) )); then
-            echo "⚠️  CPU kullanımı hedefin üzerinde (+${CPU_DIFF}%)"
+            echo "⚠️  CPU usage above target (+${CPU_DIFF}%)"
         elif (( $(echo "$CPU_DIFF < -10" | bc -l) )); then
-            echo "📉 CPU kullanımı hedefin altında (${CPU_DIFF}%)"
+            echo "📉 CPU usage below target (${CPU_DIFF}%)"
         else
-            echo "✅ CPU kullanımı hedef aralıkta"
+            echo "✅ CPU usage within target range"
         fi
     fi
     
     echo ""
-    echo "Çıkmak için Ctrl+C tuşlayın"
-    echo "Güncelleme: 30 saniye"
+    echo "Press Ctrl+C to exit"
+    echo "Update interval: 30 seconds"
     
-    # Log dosyasına kaydet
+    # Save to log file
     echo "$TIMESTAMP,CPU:${CPU_USAGE}%,TEMP:${TEMP_C}°C,MEM:${MEM_USAGE}%,XMRIG_CPU:${XMRIG_CPU}%,XMRIG_MEM:${XMRIG_MEM}%,HASH:$HASH_RATE" >> /opt/xmrig/logs/performance.csv
     
-    # 30 saniye bekle
+    # Wait 30 seconds
     sleep 30
 done
