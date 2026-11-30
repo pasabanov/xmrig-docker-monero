@@ -12,7 +12,7 @@ if [ -z "$WALLET_ADDRESS" ]; then
 fi
 
 if [ -z "$POOL_URL" ]; then
-    POOL_URL="xmr-eu1.nanopool.org:14433"
+    POOL_URL="pool.supportxmr.com:443"
 fi
 
 if [ -z "$WORKER_NAME" ]; then
@@ -47,6 +47,7 @@ echo "Total Cores: $TOTAL_CORES"
 echo ""
 echo "=== XMRig Mining Parameters ==="
 echo "Pool URL: $POOL_URL"
+echo "Pool URLs: $POOL_URLS"
 echo "Wallet: $WALLET_ADDRESS"
 echo "Worker: $WORKER_NAME"
 echo "TLS Enabled: $TLS_ENABLED"
@@ -56,11 +57,20 @@ echo "==============================="
 echo ""
 
 # Build XMRig command line parameters
-XMRIG_ARGS="-o $POOL_URL -u $WALLET_ADDRESS --coin $COIN --cpu-max-threads-hint=$CPU_TARGET_PERCENT -rig-id=$WORKER_NAME"
+# Support for pool list separated with comma (fallback to POOL_URL)
+POOLS_LIST="${POOL_URLS:-$POOL_URL}"
 
-if [ "$TLS_ENABLED" = "true" ]; then
-    XMRIG_ARGS="$XMRIG_ARGS --tls --huge-pages-jit --randomx-1gb-pages --randomx-mode=auto"
-fi
+XMRIG_ARGS=""
+IFS=',' read -ra POOLS <<< "$POOLS_LIST"
+for pool in "${POOLS[@]}"; do
+    # trim spaces
+    pool=$(echo "$pool" | xargs)
+    [ -z "$pool" ] && continue
+    XMRIG_ARGS="$XMRIG_ARGS -o $pool -u $WALLET_ADDRESS --coin $COIN --cpu-max-threads-hint=$CPU_TARGET_PERCENT -rig-id=$WORKER_NAME"
+    if [ "$TLS_ENABLED" = "true" ]; then
+        XMRIG_ARGS="$XMRIG_ARGS --tls --huge-pages-jit --randomx-1gb-pages --randomx-mode=auto"
+    fi
+done
 
 # Add CPU priority level
 XMRIG_ARGS="$XMRIG_ARGS --cpu-priority=2"

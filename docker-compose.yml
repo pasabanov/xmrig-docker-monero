@@ -14,10 +14,13 @@ services:
     volumes:
       - xmrig-data:/root/.xmrig
     dns:
+      - 1.1.1.1
+      - 1.0.0.1
       - 8.8.8.8
       - 8.8.4.4
     environment:
       - POOL_URL=${POOL_URL}
+      - POOL_URLS=${POOL_URLS}
       - WALLET_ADDRESS=${WALLET_ADDRESS}
       - WORKER_NAME=${WORKER_NAME}
       - EMAIL=${EMAIL}

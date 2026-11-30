@@ -109,7 +109,8 @@ All configuration is done through the `.env` file:
 | Variable | Description | Default | Required |
 |----------|-------------|---------|----------|
 | `WALLET_ADDRESS` | Your Monero wallet address | - | ✅ |
-| `POOL_URL` | Mining pool URL | `xmr-eu1.nanopool.org:14433` | ❌ |
+| `POOL_URL` | Mining pool URL | `pool.supportxmr.com:443` | ❌ |
+| `POOL_URLS` | Mining pol URL list | long value | ❌ |
 | `WORKER_NAME` | Worker/rig name | `dockerxmrig` | ❌ |
 | `EMAIL` | Email for pool notifications | - | ❌ |
 | `TLS_ENABLED` | Enable TLS connection | `true` | ❌ |

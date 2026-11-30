@@ -107,7 +107,8 @@ Tüm yapılandırma `.env` dosyası üzerinden yapılır:
 | Değişken | Açıklama | Varsayılan | Gerekli |
 |----------|----------|------------|---------|
 | `WALLET_ADDRESS` | Monero cüzdan adresiniz | - | ✅ |
-| `POOL_URL` | Madencilik havuzu URL'si | `xmr-eu1.nanopool.org:14433` | ❌ |
+| `POOL_URL` | Madencilik havuzu URL'si | `pool.supportxmr.com:443` | ❌ |
+| `POOL_URLS` | Madencilik havuzu listesi URL'si | uzun değeri | ❌ |
 | `WORKER_NAME` | İşçi/rig adı | `dockerxmrig` | ❌ |
 | `EMAIL` | Havuz bildirimleri için e-posta | - | ❌ |
 | `TLS_ENABLED` | TLS bağlantısını etkinleştir | `true` | ❌ |

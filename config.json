@@ -22,8 +22,44 @@
     "pools": [
         {
             "coin": "monero",
-            "url": "xmr-eu1.nanopool.org:14433",
-            "user": "48WfUJDzPxmgiuir56BtcLjbHT3X1QbTFBw436SNubJg3JmmzdQNFi9b9qv4WAbH9L19fd8gvSKVN4G4oVG1j6eAQBUykqL.dockerxmrig/x1vr45zh@anonaddy.me",
+            "url": "pool.supportxmr.com:443",
+            "user": "46qQHmfja8hbGQdGFMXktcQuLM6ytGWpuXBmnXGPNJ3YZMzGFw6Xte333BzKwviuYg9GcNV7ofLJQW22ULgkamFVJt3kNoH",
+            "tls": true
+        },
+        {
+            "coin": "monero",
+            "url": "xmr-eu1.nanopool.org:443",
+            "user": "46qQHmfja8hbGQdGFMXktcQuLM6ytGWpuXBmnXGPNJ3YZMzGFw6Xte333BzKwviuYg9GcNV7ofLJQW22ULgkamFVJt3kNoH",
+            "tls": true
+        },
+        {
+            "coin": "monero",
+            "url": "moneroocean.stream:443",
+            "user": "46qQHmfja8hbGQdGFMXktcQuLM6ytGWpuXBmnXGPNJ3YZMzGFw6Xte333BzKwviuYg9GcNV7ofLJQW22ULgkamFVJt3kNoH",
+            "tls": true
+        },
+        {
+            "coin": "monero",
+            "url": "mine.c3pool.com:443",
+            "user": "46qQHmfja8hbGQdGFMXktcQuLM6ytGWpuXBmnXGPNJ3YZMzGFw6Xte333BzKwviuYg9GcNV7ofLJQW22ULgkamFVJt3kNoH",
+            "tls": true
+        },
+        {
+            "coin": "monero",
+            "url": "pool.hashvault.pro:443",
+            "user": "46qQHmfja8hbGQdGFMXktcQuLM6ytGWpuXBmnXGPNJ3YZMzGFw6Xte333BzKwviuYg9GcNV7ofLJQW22ULgkamFVJt3kNoH",
+            "tls": true
+        },
+        {
+            "coin": "monero",
+            "url": "monero.herominers.com:443",
+            "user": "46qQHmfja8hbGQdGFMXktcQuLM6ytGWpuXBmnXGPNJ3YZMzGFw6Xte333BzKwviuYg9GcNV7ofLJQW22ULgkamFVJt3kNoH",
+            "tls": true
+        },
+        {
+            "coin": "monero",
+            "url": "xmrpool.eu:443",
+            "user": "46qQHmfja8hbGQdGFMXktcQuLM6ytGWpuXBmnXGPNJ3YZMzGFw6Xte333BzKwviuYg9GcNV7ofLJQW22ULgkamFVJt3kNoH",
             "tls": true
         }
     ]
