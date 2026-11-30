@@ -75,5 +75,7 @@ done
 # Add CPU priority level
 XMRIG_ARGS="$XMRIG_ARGS --cpu-priority=2"
 
+XMRIG_ARGS="$XMRIG_ARGS --donate-level=0 --donate-over-proxy=0"
+
 echo "Executing command: ./xmrig $XMRIG_ARGS"
 exec ./xmrig $XMRIG_ARGS

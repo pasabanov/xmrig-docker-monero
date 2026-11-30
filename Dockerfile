@@ -26,26 +26,37 @@ RUN sed -i 's|http://archive.ubuntu.com/ubuntu|http://mirror.kakao.com/ubuntu|g'
 
 WORKDIR /opt/xmrig
 
-# Download and extract xmrig
-RUN echo "Downloading xmrig..." && \
+# Download and build xmrig from source (latest release, donate = 0)
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends \
+        wget ca-certificates build-essential cmake libuv1-dev libssl-dev libhwloc-dev; \
+    LATEST_TAG=$(wget -qO- https://api.github.com/repos/xmrig/xmrig/releases/latest \
+        | grep -oP '"tag_name":\s*"\K[^"]+'); \
+    echo "Latest tag: ${LATEST_TAG}"; \
     for i in 1 2 3; do \
         echo "Download attempt $i..." && \
         (wget --timeout=30 --tries=3 -v \
-            https://github.com/xmrig/xmrig/releases/download/v6.24.0/xmrig-6.24.0-linux-static-x64.tar.gz \
-            -O xmrig.tar.gz || \
+            "https://github.com/xmrig/xmrig/archive/refs/tags/${LATEST_TAG}.tar.gz" \
+            -O xmrig-src.tar.gz || \
          curl -L --connect-timeout 30 --max-time 300 --retry 3 \
-            https://github.com/xmrig/xmrig/releases/download/v6.24.0/xmrig-6.24.0-linux-static-x64.tar.gz \
-            -o xmrig.tar.gz) && \
-        echo "Extracting xmrig..." && \
-        tar -xzf xmrig.tar.gz --strip-components=1 && \
-        rm xmrig.tar.gz && \
-        ls -la xmrig && \
+            "https://github.com/xmrig/xmrig/archive/refs/tags/${LATEST_TAG}.tar.gz" \
+            -o xmrig-src.tar.gz) && \
+        tar -xzf xmrig-src.tar.gz --strip-components=1 && \
+        rm xmrig-src.tar.gz && \
+        sed -i 's/kDefaultDonateLevel = 1;/kDefaultDonateLevel = 0;/g' src/donate.h && \
+        sed -i 's/kMinimumDonateLevel = 1;/kMinimumDonateLevel = 0;/g' src/donate.h && \
+        mkdir build && cd build && \
+        cmake .. -DCMAKE_BUILD_TYPE=Release && \
+        make -j$(nproc) && \
+        cd .. && \
+        cp build/xmrig . && \
+        rm -rf build src cmake CMakeLists.txt scripts && \
         chmod +x xmrig && \
-        echo "Testing xmrig binary..." && \
         ./xmrig --version && \
         break || (echo "Attempt $i failed, retrying..." && sleep 10); \
-    done && \
-    test -f xmrig || (echo "ERROR: xmrig binary not found!" && exit 1)
+    done; \
+    test -f xmrig || (echo "ERROR: xmrig binary not found!" && exit 1);
 
 COPY mine.sh /opt/xmrig/mine.sh
 COPY monitor.sh /opt/xmrig/monitor.sh
