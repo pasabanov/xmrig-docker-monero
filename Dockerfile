@@ -26,28 +26,24 @@ RUN sed -i 's|http://archive.ubuntu.com/ubuntu|http://mirror.kakao.com/ubuntu|g'
 
 WORKDIR /opt/xmrig
 
-# Download and build xmrig from source (latest release, donate = 0)
+# Download and build xmrig from pasabanov fork (donations are disabled)
+# The commit 033fae6e74cd5877db0d7851d4d0a42c963f1d9e corresponds to v6.27.0 with disabled donations
 RUN set -eux; \
     apt-get update; \
     apt-get install -y --no-install-recommends \
         wget ca-certificates build-essential cmake libuv1-dev libssl-dev libhwloc-dev; \
-    LATEST_TAG=$(wget -qO- https://api.github.com/repos/xmrig/xmrig/releases/latest \
-        | grep -oP '"tag_name":\s*"\K[^"]+'); \
-    echo "Latest tag: ${LATEST_TAG}"; \
     for i in 1 2 3; do \
         echo "Download attempt $i..." && \
         (wget --timeout=30 --tries=3 -v \
-            "https://github.com/xmrig/xmrig/archive/refs/tags/${LATEST_TAG}.tar.gz" \
-            -O xmrig-src.tar.gz || \
+            https://github.com/pasabanov/xmrig/archive/033fae6e74cd5877db0d7851d4d0a42c963f1d9e.tar.gz \
+            -O xmrig-src.zip || \
          curl -L --connect-timeout 30 --max-time 300 --retry 3 \
-            "https://github.com/xmrig/xmrig/archive/refs/tags/${LATEST_TAG}.tar.gz" \
-            -o xmrig-src.tar.gz) && \
-        tar -xzf xmrig-src.tar.gz --strip-components=1 && \
-        rm xmrig-src.tar.gz && \
-        sed -i 's/kDefaultDonateLevel = 1;/kDefaultDonateLevel = 0;/g' src/donate.h && \
-        sed -i 's/kMinimumDonateLevel = 1;/kMinimumDonateLevel = 0;/g' src/donate.h && \
+            https://github.com/pasabanov/xmrig/archive/033fae6e74cd5877db0d7851d4d0a42c963f1d9e.tar.gz \
+            -o xmrig-src.zip) && \
+        tar -xzf xmrig-src.zip --strip-components=1 && \
+        rm xmrig-src.zip && \
         mkdir build && cd build && \
-        cmake .. -DCMAKE_BUILD_TYPE=Release && \
+        cmake .. -DCMAKE_BUILD_TYPE=Release -DWITH_CUDA=OFF -DWITH_OPENCL=OFF && \
         make -j$(nproc) && \
         cd .. && \
         cp build/xmrig . && \
@@ -56,7 +52,8 @@ RUN set -eux; \
         ./xmrig --version && \
         break || (echo "Attempt $i failed, retrying..." && sleep 10); \
     done; \
-    test -f xmrig || (echo "ERROR: xmrig binary not found!" && exit 1);
+    test -f xmrig || (echo "ERROR: xmrig binary not found!" && exit 1); \
+    apt-get purge -y --auto-remove build-essential cmake libuv1-dev libssl-dev
 
 COPY mine.sh /opt/xmrig/mine.sh
 COPY monitor.sh /opt/xmrig/monitor.sh
