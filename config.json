@@ -1,18 +1,18 @@
 {
-    "autosave": true,
+    "autosave": false,
+    "watch": false,
     "cpu": {
         "enabled": true,
         "huge-pages": true,
-        "huge-pages-jit": false,
+        "huge-pages-jit": true,
         "hw-aes": null,
         "priority": 2,
-        "memory-pool": false,
         "yield": true,
         "max-threads-hint": 80,
-        "asm": true,
-        "argon2-impl": null,
-        "cn/0": false,
-        "cn-lite/0": false
+        "asm": true
+    },
+    "randomx": {
+        "1gb-pages": true
     },
     "opencl": false,
     "cuda": false,
@@ -28,19 +28,13 @@
         },
         {
             "coin": "monero",
-            "url": "xmr-eu1.nanopool.org:443",
+            "url": "xmr-eu1.nanopool.org:14433",
             "user": "46qQHmfja8hbGQdGFMXktcQuLM6ytGWpuXBmnXGPNJ3YZMzGFw6Xte333BzKwviuYg9GcNV7ofLJQW22ULgkamFVJt3kNoH",
             "tls": true
         },
         {
             "coin": "monero",
-            "url": "moneroocean.stream:443",
-            "user": "46qQHmfja8hbGQdGFMXktcQuLM6ytGWpuXBmnXGPNJ3YZMzGFw6Xte333BzKwviuYg9GcNV7ofLJQW22ULgkamFVJt3kNoH",
-            "tls": true
-        },
-        {
-            "coin": "monero",
-            "url": "mine.c3pool.com:443",
+            "url": "auto.c3pool.org:33333",
             "user": "46qQHmfja8hbGQdGFMXktcQuLM6ytGWpuXBmnXGPNJ3YZMzGFw6Xte333BzKwviuYg9GcNV7ofLJQW22ULgkamFVJt3kNoH",
             "tls": true
         },
@@ -52,7 +46,7 @@
         },
         {
             "coin": "monero",
-            "url": "monero.herominers.com:443",
+            "url": "monero.herominers.com:1112",
             "user": "46qQHmfja8hbGQdGFMXktcQuLM6ytGWpuXBmnXGPNJ3YZMzGFw6Xte333BzKwviuYg9GcNV7ofLJQW22ULgkamFVJt3kNoH",
             "tls": true
         },

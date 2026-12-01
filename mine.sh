@@ -56,6 +56,13 @@ echo "CPU Target: ${CPU_TARGET_PERCENT}"
 echo "==============================="
 echo ""
 
+# Add CPU priority level
+XMRIG_ARGS="$XMRIG_ARGS --cpu-priority=2"
+
+XMRIG_ARGS="$XMRIG_ARGS --donate-level=0 --donate-over-proxy=0"
+
+XMRIG_ARGS="$XMRIG_ARGS --huge-pages-jit --randomx-1gb-pages"
+
 # Build XMRig command line parameters
 # Support for pool list separated with comma (fallback to POOL_URL)
 POOLS_LIST="${POOL_URLS:-$POOL_URL}"
@@ -68,14 +75,9 @@ for pool in "${POOLS[@]}"; do
     [ -z "$pool" ] && continue
     XMRIG_ARGS="$XMRIG_ARGS -o $pool -u $WALLET_ADDRESS --coin $COIN --cpu-max-threads-hint=$CPU_TARGET_PERCENT -rig-id=$WORKER_NAME"
     if [ "$TLS_ENABLED" = "true" ]; then
-        XMRIG_ARGS="$XMRIG_ARGS --tls --huge-pages-jit --randomx-1gb-pages --randomx-mode=auto"
+        XMRIG_ARGS="$XMRIG_ARGS --tls"
     fi
 done
-
-# Add CPU priority level
-XMRIG_ARGS="$XMRIG_ARGS --cpu-priority=2"
-
-XMRIG_ARGS="$XMRIG_ARGS --donate-level=0 --donate-over-proxy=0"
 
 echo "Executing command: ./xmrig $XMRIG_ARGS"
 exec ./xmrig $XMRIG_ARGS
