@@ -24,7 +24,7 @@ if [ -z "$EMAIL" ]; then
 fi
 
 if [ -z "$CPU_TARGET_PERCENT" ]; then
-    CPU_TARGET_PERCENT=0.8
+    CPU_TARGET_PERCENT=80
 fi
 
 if [ -z "$TLS_ENABLED" ]; then

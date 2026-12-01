@@ -94,7 +94,7 @@ cat ./logs/performance.csv
 Edit `.env` file to change CPU usage:
 ```bash
 # For 90% CPU usage
-CPU_TARGET_PERCENT=0.9
+CPU_TARGET_PERCENT=90
 
 # Restart to apply changes
 docker compose restart
@@ -115,7 +115,7 @@ All configuration is done through the `.env` file:
 | `EMAIL` | Email for pool notifications | - | ❌ |
 | `TLS_ENABLED` | Enable TLS connection | `true` | ❌ |
 | `COIN` | Coin type | `monero` | ❌ |
-| `CPU_TARGET_PERCENT` | CPU usage target (0.0-1.0) | `0.8` | ❌ |
+| `CPU_TARGET_PERCENT` | CPU usage target (1-100) | `80` | ❌ |
 
 ### Supported Mining Pools
 
@@ -194,7 +194,7 @@ docker logs xmriger | grep -E "msr|huge|pages|affinity"
 
 2. **Increase CPU target** in `.env`:
    ```env
-   CPU_TARGET_PERCENT=0.9
+   CPU_TARGET_PERCENT=90
    ```
 
 3. **Check system resources**:

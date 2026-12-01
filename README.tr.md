@@ -92,7 +92,7 @@ cat ./logs/performance.csv
 CPU kullanımını değiştirmek için `.env` dosyasını düzenleyin:
 ```bash
 # %90 CPU kullanımı için
-CPU_TARGET_PERCENT=0.9
+CPU_TARGET_PERCENT=90
 
 # Değişiklikleri uygulamak için yeniden başlat
 docker compose restart
@@ -113,7 +113,7 @@ Tüm yapılandırma `.env` dosyası üzerinden yapılır:
 | `EMAIL` | Havuz bildirimleri için e-posta | - | ❌ |
 | `TLS_ENABLED` | TLS bağlantısını etkinleştir | `true` | ❌ |
 | `COIN` | Coin türü | `monero` | ❌ |
-| `CPU_TARGET_PERCENT` | CPU kullanım hedefi (0.0-1.0) | `0.8` | ❌ |
+| `CPU_TARGET_PERCENT` | CPU kullanım hedefi (1-100) | `80` | ❌ |
 
 ## Lisans
 

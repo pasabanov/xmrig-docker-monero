@@ -26,7 +26,7 @@ services:
       - EMAIL=${EMAIL}
       - TLS_ENABLED=${TLS_ENABLED}
       - COIN=${COIN}
-      - CPU_TARGET_PERCENT=${CPU_TARGET_PERCENT:-0.8}
+      - CPU_TARGET_PERCENT=${CPU_TARGET_PERCENT}
 
     logging:
       driver: "json-file"
